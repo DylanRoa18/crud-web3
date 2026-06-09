@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalogo — Gestión de Idiomas</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #f4f3ef;
+      --surface:   #ffffff;
+      --border:    #e2e0d8;
+      --accent:    #10266d;
+      --accent-lt: #6ec3eb;
+      --danger:    #c0392b;
+      --danger-lt: #fdecea;
+      --warn:      #b7791f;
+      --warn-lt:   #fef3cd;
+      --text:      #1a1a1a;
+      --muted:     #7a7a72;
+      --radius:    10px;
+      --shadow:    0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header + Navbar ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    header .logo {
+      width: 34px; height: 34px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1rem;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+    header span { font-size: 0.8rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+    .main-nav {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.82rem; font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: var(--accent); color: #fff; }
+    @media (max-width: 900px) { .main-nav { margin-left: 0; width: 100%; justify-content: flex-start; } }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card-custom {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* ── Tabs del formulario ── */
+    .form-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .form-tab {
+      flex: 1; padding: .65rem .5rem;
+      font-size: .78rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .04em;
+      cursor: pointer; border: none; background: none;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+      display: flex; align-items: center; justify-content: center; gap: .3rem;
+    }
+    .form-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
+    .form-tab:hover:not(.active) { color: var(--text); }
+
+    .form-panel { display: none; padding: 1.25rem; }
+    .form-panel.active { display: block; }
+
+    /* ── Campos ── */
+    .form-label {
+      font-size: .78rem; font-weight: 500; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem;
+      display: block;
+    }
+    .form-control {
+      border: 1px solid var(--border); border-radius: 7px;
+      font-size: .9rem; padding: .5rem .75rem;
+      background: var(--bg); color: var(--text); width: 100%;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16,38,109,.12);
+      background: #fff; outline: none;
+    }
+    .mb-field { margin-bottom: .9rem; }
+
+    /* ── Botones ── */
+    .btn-action {
+      border: none; border-radius: 7px;
+      padding: .6rem 1.1rem; font-size: .88rem; font-weight: 500;
+      cursor: pointer; width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: .4rem;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn-action:hover  { opacity: .9; }
+    .btn-action:active { transform: scale(.98); }
+    .btn-action:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-green  { background: var(--accent);  color: #fff; }
+    .btn-yellow { background: var(--warn);    color: #fff; }
+    .btn-red    { background: var(--danger);  color: #fff; }
+    .btn-action.btn-sm { padding: .45rem .8rem; font-size: .82rem; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      padding: .7rem 1.1rem; border-radius: 8px;
+      font-size: .85rem; font-weight: 500;
+      display: none; align-items: center; gap: .5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,.12);
+      z-index: 9999; animation: slideUp .25s ease;
+    }
+    #toast.ok    { background: var(--accent); color: #fff; display: flex; }
+    #toast.error { background: var(--danger); color: #fff; display: flex; }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.35); z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 1.5rem; max-width: 360px; width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,.15);
+      animation: popIn .2s ease;
+    }
+    @keyframes popIn {
+      from { opacity:0; transform:scale(.95); }
+      to   { opacity:1; transform:scale(1); }
+    }
+    .modal-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+    .modal-box p  { font-size: .875rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .modal-actions { display: flex; gap: .6rem; }
+    .modal-actions button { flex: 1; }
+
+    /* ── Tabla ── */
+    .table-toolbar {
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .table-toolbar h2 {
+      font-size: .9rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .02em; color: var(--muted);
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .btn-refresh {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: .4rem .8rem;
+      font-size: .82rem; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; gap: .35rem;
+      color: var(--text); transition: background .15s;
+    }
+    .btn-refresh:hover { background: var(--accent-lt); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    thead th {
+      padding: .65rem 1rem; text-align: left;
+      font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); border-bottom: 1px solid var(--border);
+      background: var(--bg); font-family: 'DM Mono', monospace;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafaf8; }
+    tbody td { padding: .65rem 1rem; color: var(--text); vertical-align: middle; }
+    .cell-id  { font-family: 'DM Mono', monospace; font-size: .8rem; color: var(--muted); }
+    .cell-iso { font-family: 'DM Mono', monospace; font-size: .82rem; font-weight: 600; letter-spacing: .05em; }
+
+    .btn-tbl {
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: .25rem .55rem; font-size: .75rem; font-weight: 500;
+      cursor: pointer; background: var(--bg); color: var(--text);
+      transition: background .12s, color .12s;
+      display: inline-flex; align-items: center; gap: .25rem;
+    }
+    .btn-tbl.edit:hover   { background: var(--warn-lt);   color: var(--warn);   border-color: var(--warn); }
+    .btn-tbl.delete:hover { background: var(--danger-lt); color: var(--danger); border-color: var(--danger); }
+
+    .state-row td {
+      text-align: center; padding: 2.5rem 1rem;
+      color: var(--muted); font-size: .875rem;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin .6s linear infinite;
+      display: inline-block; vertical-align: middle; margin-right: .4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .badge-count {
+      background: var(--accent-lt); color: var(--accent);
+      font-size: .72rem; font-weight: 600;
+      padding: .15rem .5rem; border-radius: 20px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── Resultado búsqueda ── */
+    .search-result {
+      display: none;
+      margin: 1rem 1.25rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      animation: slideUp .2s ease;
+    }
+    .search-result.visible { display: block; }
+    .search-result-header {
+      background: var(--accent-lt);
+      padding: .6rem 1rem;
+      font-size: .78rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+      color: var(--accent);
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .search-result-body { padding: .85rem 1rem; }
+    .search-field {
+      display: flex; justify-content: space-between;
+      padding: .35rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .875rem;
+    }
+    .search-field:last-child { border-bottom: none; }
+    .search-field .key {
+      font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .04em;
+      color: var(--muted); font-family: 'DM Mono', monospace;
+    }
+    .search-field .val { font-weight: 500; color: var(--text); }
+    .search-actions {
+      padding: .75rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex; gap: .5rem;
+    }
+    .search-actions button { flex: 1; }
+    .search-not-found {
+      display: none; margin: 1rem 1.25rem 1.25rem;
+      padding: .75rem 1rem;
+      background: var(--danger-lt); border: 1px solid #f5c6cb;
+      border-radius: 8px; font-size: .875rem; color: var(--danger);
+      align-items: center; gap: .4rem;
+    }
+    .search-not-found.visible { display: flex; }
+
+    tbody tr.highlight {
+      background: var(--accent-lt) !important;
+      transition: background 1s ease;
+    }
+
+    @media (max-width: 768px) { .page { grid-template-columns: 1fr; } }
+
+    .search-actions {
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+}
+.search-actions button {
+  flex: 1;
+  min-width: 0;
+}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><i class="bi bi-translate"></i></div>
+  <div>
+    <h1>Catalogo</h1>
+    <span>Sistema de Gestión</span>
+  </div>
+  <nav class="main-nav">
+    <a href="/"                 class="nav-link"><i class="bi bi-film"></i> Películas</a>
+    <a href="/idiomas-view"     class="nav-link active"><i class="bi bi-translate"></i> Idiomas</a>
+    <a href="/metodospago-view" class="nav-link"><i class="bi bi-credit-card"></i> Métodos de Pago</a>
+    <a href="/compras-view"     class="nav-link"><i class="bi bi-bag-check"></i> Compras</a>
+    <a href="/alquileres-view"  class="nav-link"><i class="bi bi-calendar2-check"></i> Alquileres</a>
+  </nav>
+</header>
+
+<div class="page">
+
+  <!-- ── Panel izquierdo: formularios CRUD ── -->
+  <div class="card-custom">
+    <div class="form-tabs">
+      <button class="form-tab active" id="tab-crear"      onclick="cambiarTab('crear')">
+        <i class="bi bi-plus-lg"></i> Crear
+      </button>
+      <button class="form-tab"        id="tab-actualizar" onclick="cambiarTab('actualizar')">
+        <i class="bi bi-pencil"></i> Editar
+      </button>
+      <button class="form-tab"        id="tab-eliminar"   onclick="cambiarTab('eliminar')">
+        <i class="bi bi-trash"></i> Eliminar
+      </button>
+      <button class="form-tab"        id="tab-buscar"     onclick="cambiarTab('buscar')">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+
+    <!-- ── Tab: Crear ── -->
+    <div class="form-panel active" id="panel-crear">
+      <div class="mb-field">
+        <label class="form-label" for="c-id">ID</label>
+        <input class="form-control" type="number" id="c-id" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-nombre">Nombre</label>
+        <input class="form-control" type="text" id="c-nombre" placeholder="Ej: Español" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-nombre-nativo">Nombre Nativo</label>
+        <input class="form-control" type="text" id="c-nombre-nativo" placeholder="Ej: Español" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-codigo-iso">Código ISO</label>
+        <input class="form-control" type="text" id="c-codigo-iso" placeholder="Ej: es" maxlength="10" />
+      </div>
+      <button class="btn-action btn-green" id="btnCrear" onclick="crearIdioma()">
+        <i class="bi bi-plus-lg"></i> Crear Idioma
+      </button>
+    </div>
+
+    <!-- ── Tab: Actualizar ── -->
+    <div class="form-panel" id="panel-actualizar">
+      <div class="mb-field">
+        <label class="form-label" for="u-id">ID a editar</label>
+        <input class="form-control" type="number" id="u-id" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-nombre">Nuevo Nombre</label>
+        <input class="form-control" type="text" id="u-nombre" placeholder="Ej: Inglés" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-nombre-nativo">Nuevo Nombre Nativo</label>
+        <input class="form-control" type="text" id="u-nombre-nativo" placeholder="Ej: English" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-codigo-iso">Nuevo Código ISO</label>
+        <input class="form-control" type="text" id="u-codigo-iso" placeholder="Ej: en" maxlength="10" />
+      </div>
+      <button class="btn-action btn-yellow" id="btnActualizar" onclick="actualizarIdioma()">
+        <i class="bi bi-pencil-fill"></i> Guardar cambios
+      </button>
+    </div>
+
+    <!-- ── Tab: Eliminar ── -->
+    <div class="form-panel" id="panel-eliminar">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;">
+        Ingresa el ID del Idioma que deseas eliminar. Esta acción no se puede deshacer.
+      </p>
+      <div class="mb-field">
+        <label class="form-label" for="d-id">ID a eliminar</label>
+        <input class="form-control" type="number" id="d-id" placeholder="Ej: 1" />
+      </div>
+      <button class="btn-action btn-red" id="btnEliminar" onclick="confirmarEliminar()">
+        <i class="bi bi-trash-fill"></i> Eliminar Idioma
+      </button>
+    </div>
+
+    <!-- ── Tab: Buscar ── -->
+    <div class="form-panel" id="panel-buscar">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;">
+        Busca un Idioma por su nombre exacto.
+      </p>
+      <div class="mb-field">
+        <label class="form-label" for="s-nombre">Nombre del Idioma</label>
+        <input class="form-control" type="text" id="s-nombre" placeholder="Ej: Español"
+               onkeydown="if(event.key==='Enter') buscarPorNombre()" />
+      </div>
+      <button class="btn-action btn-green" id="btnBuscar" onclick="buscarPorNombre()">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+
+    <!-- ── Resultado búsqueda ── -->
+    <div class="search-result" id="search-result">
+      <div class="search-result-header">
+        <i class="bi bi-check-circle-fill"></i> Idioma encontrado
+      </div>
+      <div class="search-result-body" id="search-result-body"></div>
+      <div class="search-actions">
+        <button class="btn-action btn-yellow btn-sm" onclick="editarDesdeResultado()">
+          <i class="bi bi-pencil"></i> Editar
+        </button>
+        <button class="btn-action btn-red btn-sm" onclick="eliminarDesdeResultado()">
+          <i class="bi bi-trash"></i> Eliminar
+        </button>
+        <button class="btn-action btn-sm" style="background:var(--bg);border:1px solid var(--border)"
+                onclick="limpiarBusqueda()">
+          <i class="bi bi-x"></i> Limpiar
+        </button>
+      </div>
+    </div>
+
+    <!-- ── No encontrado ── -->
+    <div class="search-not-found" id="search-not-found">
+      <i class="bi bi-x-circle-fill"></i>
+      <span id="search-not-found-msg">No se encontró ningún Idioma con ese nombre.</span>
+    </div>
+
+  </div>
+
+  <!-- ── Panel derecho: tabla ── -->
+  <div class="card-custom">
+    <div class="table-toolbar">
+      <h2>
+        <i class="bi bi-table" style="color:var(--accent)"></i>
+        Idiomas registrados
+        <span class="badge-count" id="conteo">0</span>
+      </h2>
+      <button class="btn-refresh" onclick="cargarIdiomas()">
+        <i class="bi bi-arrow-clockwise"></i> Actualizar
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Nombre Nativo</th>
+            <th>Código ISO</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+          <tr class="state-row">
+            <td colspan="5"><span class="spinner"></span> Cargando datos...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal confirmación eliminar ── -->
+<div class="modal-overlay" id="modal-eliminar">
+  <div class="modal-box">
+    <h3><i class="bi bi-exclamation-triangle-fill" style="color:var(--danger)"></i> Confirmar eliminación</h3>
+    <p id="modal-msg">¿Estás seguro de que deseas eliminar este Idioma? Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="btn-action btn-red" onclick="ejecutarEliminar()">
+        <i class="bi bi-trash-fill"></i> Sí, eliminar
+      </button>
+      <button class="btn-action" style="background:var(--bg);border:1px solid var(--border)"
+              onclick="cerrarModal()">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API_URL = "http://localhost:5000/idiomas";
+
+  let idPendienteEliminar = null;
+  let idiomaEncontrado   = null;
+
+  // ── Tabs ──────────────────────────────────────────────
+  function cambiarTab(nombre) {
+    document.querySelectorAll(".form-tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".form-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(`tab-${nombre}`).classList.add("active");
+    document.getElementById(`panel-${nombre}`).classList.add("active");
+  }
+
+  // ── Cargar tabla ──────────────────────────────────────
+  async function cargarIdiomas() {
+    const tbody = document.getElementById("tabla-body");
+    tbody.innerHTML = `<tr class="state-row"><td colspan="5"><span class="spinner"></span> Cargando...</td></tr>`;
+
+    try {
+      const resp = await fetch(API_URL);
+      if (!resp.ok) throw new Error(`Error del servidor: ${resp.status}`);
+
+      const idiomas = await resp.json();
+      document.getElementById("conteo").textContent = idiomas.length;
+
+      if (idiomas.length === 0) {
+        tbody.innerHTML = `
+          <tr class="state-row">
+            <td colspan="5">
+              <i class="bi bi-inbox" style="font-size:1.2rem;display:block;margin-bottom:.4rem"></i>
+              No hay Idiomas registrados aún
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = idiomas.map(i => `
+        <tr>
+          <td class="cell-id">${i.idIdioma}</td>
+          <td>${i.nombre ?? "—"}</td>
+          <td>${i.nombre_nativo ?? "—"}</td>
+          <td class="cell-iso">${i.codigo_iso ?? "—"}</td>
+          <td style="display:flex; flex-direction:column; gap:6px; padding:.65rem 1rem;">
+            <button class="btn-tbl edit"
+              onclick="cargarEnEditar(${i.idIdioma}, '${esc(i.nombre)}', '${esc(i.nombre_nativo)}', '${esc(i.codigo_iso)}')">
+              <i class="bi bi-pencil"></i> Editar
+            </button>
+            <button class="btn-tbl delete" onclick="cargarEnEliminar(${i.idIdioma})">
+              <i class="bi bi-trash"></i> Eliminar
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+    } catch (err) {
+      tbody.innerHTML = `
+        <tr class="state-row">
+          <td colspan="5" style="color:var(--danger)">
+            <i class="bi bi-exclamation-circle"></i> ${err.message}. ¿Está Flask corriendo?
+          </td>
+        </tr>`;
+      mostrarToast(err.message, "error");
+    }
+  }
+
+  // ── Crear ─────────────────────────────────────────────
+  async function crearIdioma() {
+    const campos = {
+      idIdioma:      Number(document.getElementById("c-id").value.trim()),
+      nombre:        document.getElementById("c-nombre").value.trim(),
+      nombre_nativo: document.getElementById("c-nombre-nativo").value.trim(),
+      codigo_iso:    document.getElementById("c-codigo-iso").value.trim()
+    };
+
+    for (const [k, v] of Object.entries(campos)) {
+      if (v === "" || v === 0 || Number.isNaN(v)) {
+        mostrarToast(`El campo '${k}' es obligatorio`, "error"); return;
+      }
+    }
+
+    const btn = document.getElementById("btnCrear");
+    setLoading(btn, true, "Guardando...");
+
+    try {
+      const resp = await fetch(API_URL, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify(campos)
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+
+      mostrarToast(`Idioma '${data.nombre}' creado correctamente`, "ok");
+      limpiarCampos(["c-id","c-nombre","c-nombre-nativo","c-codigo-iso"]);
+      await cargarIdiomas();
+    } catch (err) {
+      mostrarToast(err.message, "error");
+    } finally {
+      setLoading(btn, false, `<i class="bi bi-plus-lg"></i> Crear Idioma`);
+    }
+  }
+
+  // ── Actualizar ────────────────────────────────────────
+  async function actualizarIdioma() {
+    const id = document.getElementById("u-id").value.trim();
+    if (!id) { mostrarToast("Ingresa el ID del Idioma a editar", "error"); return; }
+
+    const campos = {
+      idIdioma:      Number(id),
+      nombre:        document.getElementById("u-nombre").value.trim(),
+      nombre_nativo: document.getElementById("u-nombre-nativo").value.trim(),
+      codigo_iso:    document.getElementById("u-codigo-iso").value.trim()
+    };
+
+    for (const [k, v] of Object.entries(campos)) {
+      if (!v && v !== 0) { mostrarToast(`El campo '${k}' es obligatorio`, "error"); return; }
+    }
+
+    const btn = document.getElementById("btnActualizar");
+    setLoading(btn, true, "Guardando...");
+
+    try {
+      const resp = await fetch(`${API_URL}/${id}`, {
+        method:  "PUT",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify(campos)
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+
+      mostrarToast(`Idioma id=${id} actualizado correctamente`, "ok");
+      limpiarCampos(["u-id","u-nombre","u-nombre-nativo","u-codigo-iso"]);
+      await cargarIdiomas();
+    } catch (err) {
+      mostrarToast(err.message, "error");
+    } finally {
+      setLoading(btn, false, `<i class="bi bi-pencil-fill"></i> Guardar cambios`);
+    }
+  }
+
+  // ── Eliminar ──────────────────────────────────────────
+  function confirmarEliminar() {
+    const id = document.getElementById("d-id").value.trim();
+    if (!id) { mostrarToast("Ingresa el ID del Idioma a eliminar", "error"); return; }
+    idPendienteEliminar = id;
+    document.getElementById("modal-msg").textContent =
+      `¿Estás seguro de que deseas eliminar el Idioma con id=${id}? Esta acción no se puede deshacer.`;
+    document.getElementById("modal-eliminar").classList.add("active");
+  }
+
+  function cerrarModal() {
+    idPendienteEliminar = null;
+    document.getElementById("modal-eliminar").classList.remove("active");
+  }
+
+  async function ejecutarEliminar() {
+    const id = idPendienteEliminar;
+    cerrarModal();
+
+    const btn = document.getElementById("btnEliminar");
+    setLoading(btn, true, "Eliminando...");
+
+    try {
+      const resp = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+
+      mostrarToast(`Idioma id=${id} eliminado correctamente`, "ok");
+      document.getElementById("d-id").value = "";
+      await cargarIdiomas();
+    } catch (err) {
+      mostrarToast(err.message, "error");
+    } finally {
+      setLoading(btn, false, `<i class="bi bi-trash-fill"></i> Eliminar Idioma`);
+    }
+  }
+
+  // ── Buscar por nombre ─────────────────────────────────
+  async function buscarPorNombre() {
+    const nombre = document.getElementById("s-nombre").value.trim();
+    if (!nombre) { mostrarToast("Ingresa un nombre para buscar", "error"); return; }
+
+    limpiarBusqueda();
+
+    const btn = document.getElementById("btnBuscar");
+    setLoading(btn, true, "Buscando...");
+
+    try {
+      const resp = await fetch(`${API_URL}/nombre/${encodeURIComponent(nombre)}`);
+      const data = await resp.json();
+
+      if (resp.status === 404) {
+        document.getElementById("search-not-found-msg").textContent =
+          `No se encontró ningún Idioma con nombre "${nombre}".`;
+        document.getElementById("search-not-found").classList.add("visible");
+        return;
+      }
+
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+
+      idiomaEncontrado = data;
+
+      document.getElementById("search-result-body").innerHTML = `
+        <div class="search-field">
+          <span class="key">ID</span>
+          <span class="val" style="font-family:'DM Mono',monospace">${data.idIdioma}</span>
+        </div>
+        <div class="search-field">
+          <span class="key">Nombre</span>
+          <span class="val">${data.nombre ?? "—"}</span>
+        </div>
+        <div class="search-field">
+          <span class="key">Nombre Nativo</span>
+          <span class="val">${data.nombre_nativo ?? "—"}</span>
+        </div>
+        <div class="search-field">
+          <span class="key">Código ISO</span>
+          <span class="val" style="font-family:'DM Mono',monospace">${data.codigo_iso ?? "—"}</span>
+        </div>
+      `;
+      document.getElementById("search-result").classList.add("visible");
+      resaltarFila(data.idIdioma);
+
+    } catch (err) {
+      mostrarToast(err.message, "error");
+    } finally {
+      setLoading(btn, false, `<i class="bi bi-search"></i> Buscar`);
+    }
+  }
+
+  function resaltarFila(id) {
+    document.querySelectorAll("tbody tr").forEach(tr => {
+      const celda = tr.querySelector(".cell-id");
+      if (celda && parseInt(celda.textContent) === id) {
+        tr.classList.add("highlight");
+        tr.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => tr.classList.remove("highlight"), 2500);
+      }
+    });
+  }
+
+  function limpiarBusqueda() {
+    idiomaEncontrado = null;
+    document.getElementById("search-result").classList.remove("visible");
+    document.getElementById("search-not-found").classList.remove("visible");
+    document.getElementById("search-result-body").innerHTML = "";
+  }
+
+  function editarDesdeResultado() {
+    if (!idiomaEncontrado) return;
+    const i = idiomaEncontrado;
+    cargarEnEditar(i.idIdioma, i.nombre, i.nombre_nativo, i.codigo_iso);
+  }
+
+  function eliminarDesdeResultado() {
+    if (!idiomaEncontrado) return;
+    cargarEnEliminar(idiomaEncontrado.idIdioma);
+  }
+
+  function cargarEnEditar(id, nombre, nombre_nativo, codigo_iso) {
+    document.getElementById("u-id").value           = id;
+    document.getElementById("u-nombre").value       = nombre;
+    document.getElementById("u-nombre-nativo").value = nombre_nativo;
+    document.getElementById("u-codigo-iso").value   = codigo_iso;
+    cambiarTab("actualizar");
+  }
+
+  function cargarEnEliminar(id) {
+    document.getElementById("d-id").value = id;
+    cambiarTab("eliminar");
+  }
+
+  // ── Utilidades ────────────────────────────────────────
+  function limpiarCampos(ids) {
+    ids.forEach(id => document.getElementById(id).value = "");
+  }
+
+  function setLoading(btn, loading, label) {
+    btn.disabled = loading;
+    btn.innerHTML = loading ? `<span class="spinner"></span> ${label}` : label;
+  }
+
+  function mostrarToast(mensaje, tipo) {
+    const toast = document.getElementById("toast");
+    const icono = tipo === "ok"
+      ? `<i class="bi bi-check-circle-fill"></i>`
+      : `<i class="bi bi-x-circle-fill"></i>`;
+    toast.className = tipo;
+    toast.innerHTML = `${icono} ${mensaje}`;
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.className = ""; }, 2800);
+  }
+
+  // Escapa comillas simples para uso seguro en atributos onclick
+  function esc(val) {
+    return val ? String(val).replace(/'/g, "\\'") : "";
+  }
+
+  document.getElementById("modal-eliminar").addEventListener("click", function(e) {
+    if (e.target === this) cerrarModal();
+  });
+
+  // Carga inicial
+  cargarIdiomas();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

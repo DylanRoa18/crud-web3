@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalogo — Gestión de Compras</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #f4f3ef;
+      --surface:   #ffffff;
+      --border:    #e2e0d8;
+      --accent:    #10266d;
+      --accent-lt: #6ec3eb;
+      --danger:    #c0392b;
+      --danger-lt: #fdecea;
+      --warn:      #b7791f;
+      --warn-lt:   #fef3cd;
+      --text:      #1a1a1a;
+      --muted:     #7a7a72;
+      --radius:    10px;
+      --shadow:    0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    header .logo {
+      width: 34px; height: 34px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1rem;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+    header span { font-size: 0.8rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+    .main-nav {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.82rem; font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link:hover  { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: var(--accent); color: #fff; }
+    @media (max-width: 900px) { .main-nav { margin-left: 0; width: 100%; justify-content: flex-start; } }
+
+    .page {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card-custom {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .form-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .form-tab {
+      flex: 1; padding: .65rem .3rem;
+      font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .02em;
+      cursor: pointer; border: none; background: none;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+      display: flex; align-items: center; justify-content: center; gap: .25rem;
+      white-space: nowrap; overflow: hidden;
+    }
+    .form-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
+    .form-tab:hover:not(.active) { color: var(--text); }
+
+    .form-panel { display: none; padding: 1.25rem; }
+    .form-panel.active { display: block; }
+
+    .form-label {
+      font-size: .78rem; font-weight: 500; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem;
+      display: block;
+    }
+    .form-control {
+      border: 1px solid var(--border); border-radius: 7px;
+      font-size: .9rem; padding: .5rem .75rem;
+      background: var(--bg); color: var(--text); width: 100%;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16,38,109,.12);
+      background: #fff; outline: none;
+    }
+    .mb-field { margin-bottom: .9rem; }
+
+    .btn-action {
+      border: none; border-radius: 7px;
+      padding: .6rem 1.1rem; font-size: .88rem; font-weight: 500;
+      cursor: pointer; width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: .4rem;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn-action:hover  { opacity: .9; }
+    .btn-action:active { transform: scale(.98); }
+    .btn-action:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-green  { background: var(--accent);  color: #fff; }
+    .btn-yellow { background: var(--warn);    color: #fff; }
+    .btn-red    { background: var(--danger);  color: #fff; }
+    .btn-action.btn-sm { padding: .45rem .8rem; font-size: .82rem; }
+
+    #toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      padding: .7rem 1.1rem; border-radius: 8px;
+      font-size: .85rem; font-weight: 500;
+      display: none; align-items: center; gap: .5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,.12);
+      z-index: 9999; animation: slideUp .25s ease;
+    }
+    #toast.ok    { background: var(--accent); color: #fff; display: flex; }
+    #toast.error { background: var(--danger); color: #fff; display: flex; }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.35); z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 1.5rem; max-width: 360px; width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,.15);
+      animation: popIn .2s ease;
+    }
+    @keyframes popIn {
+      from { opacity:0; transform:scale(.95); }
+      to   { opacity:1; transform:scale(1); }
+    }
+    .modal-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+    .modal-box p  { font-size: .875rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .modal-actions { display: flex; gap: .6rem; }
+    .modal-actions button { flex: 1; }
+
+    .table-toolbar {
+      padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .table-toolbar h2 {
+      font-size: .9rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .02em; color: var(--muted);
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .btn-refresh {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: .4rem .8rem;
+      font-size: .82rem; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; gap: .35rem;
+      color: var(--text); transition: background .15s;
+    }
+    .btn-refresh:hover { background: var(--accent-lt); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    thead th {
+      padding: .65rem 1rem; text-align: left;
+      font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); border-bottom: 1px solid var(--border);
+      background: var(--bg); font-family: 'DM Mono', monospace;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafaf8; }
+    tbody td { padding: .65rem 1rem; color: var(--text); vertical-align: middle; }
+    .cell-id { font-family: 'DM Mono', monospace; font-size: .8rem; color: var(--muted); }
+    .cell-fecha { font-family: 'DM Mono', monospace; font-size: .82rem; }
+
+    .badge-estado {
+      display: inline-block;
+      padding: .2rem .55rem; border-radius: 20px;
+      font-size: .72rem; font-weight: 600;
+    }
+    .badge-pagado    { background: #d1fae5; color: #065f46; }
+    .badge-pendiente { background: var(--warn-lt); color: var(--warn); }
+    .badge-cancelado { background: var(--danger-lt); color: var(--danger); }
+
+    .btn-tbl {
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: .25rem .55rem; font-size: .75rem; font-weight: 500;
+      cursor: pointer; background: var(--bg); color: var(--text);
+      transition: background .12s, color .12s;
+      display: inline-flex; align-items: center; gap: .25rem;
+    }
+    .btn-tbl.edit:hover   { background: var(--warn-lt);   color: var(--warn);   border-color: var(--warn); }
+    .btn-tbl.delete:hover { background: var(--danger-lt); color: var(--danger); border-color: var(--danger); }
+
+    .state-row td {
+      text-align: center; padding: 2.5rem 1rem;
+      color: var(--muted); font-size: .875rem;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin .6s linear infinite;
+      display: inline-block; vertical-align: middle; margin-right: .4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .badge-count {
+      background: var(--accent-lt); color: var(--accent);
+      font-size: .72rem; font-weight: 600;
+      padding: .15rem .5rem; border-radius: 20px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .search-result {
+      display: none;
+      margin: 1rem 1.25rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      animation: slideUp .2s ease;
+    }
+    .search-result.visible { display: block; }
+    .search-result-header {
+      background: var(--accent-lt);
+      padding: .6rem 1rem;
+      font-size: .78rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+      color: var(--accent);
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .search-result-body { padding: .85rem 1rem; max-height: 300px; overflow-y: auto; }
+    .search-actions {
+      padding: .75rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex; gap: .5rem;
+      align-items: center; flex-wrap: wrap;
+    }
+    .search-actions button { flex: 0 0 auto; }
+    .search-not-found {
+      display: none; margin: 1rem 1.25rem 1.25rem;
+      padding: .75rem 1rem;
+      background: var(--danger-lt); border: 1px solid #f5c6cb;
+      border-radius: 8px; font-size: .875rem; color: var(--danger);
+      align-items: center; gap: .4rem;
+    }
+    .search-not-found.visible { display: flex; }
+
+    .compra-card {
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: .75rem 1rem; font-size: .85rem;
+      display: flex; flex-direction: column; gap: .25rem;
+      margin-bottom: .5rem;
+    }
+    .compra-card:last-child { margin-bottom: 0; }
+    .compra-card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600; margin-bottom: .25rem;
+    }
+
+    tbody tr.highlight {
+      background: var(--accent-lt) !important;
+      transition: background 1s ease;
+    }
+
+    @media (max-width: 768px) { .page { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><i class="bi bi-bag-check"></i></div>
+  <div>
+    <h1>Catalogo</h1>
+    <span>Sistema de Gestión</span>
+  </div>
+  <nav class="main-nav">
+    <a href="/"                 class="nav-link"><i class="bi bi-film"></i> Películas</a>
+    <a href="/idiomas-view"     class="nav-link"><i class="bi bi-translate"></i> Idiomas</a>
+    <a href="/metodospago-view" class="nav-link"><i class="bi bi-credit-card"></i> Métodos de Pago</a>
+    <a href="/compras-view"     class="nav-link active"><i class="bi bi-bag-check"></i> Compras</a>
+    <a href="/alquileres-view"  class="nav-link"><i class="bi bi-calendar2-check"></i> Alquileres</a>
+  </nav>
+</header>
+
+<div class="page">
+
+  <div class="card-custom">
+    <div class="form-tabs">
+      <button class="form-tab active" id="tab-crear"      onclick="cambiarTab('crear')">
+        <i class="bi bi-plus-lg"></i> Crear
+      </button>
+      <button class="form-tab"        id="tab-actualizar" onclick="cambiarTab('actualizar')">
+        <i class="bi bi-pencil"></i> Editar
+      </button>
+      <button class="form-tab"        id="tab-eliminar"   onclick="cambiarTab('eliminar')">
+        <i class="bi bi-trash"></i> Eliminar
+      </button>
+      <button class="form-tab"        id="tab-buscar"     onclick="cambiarTab('buscar')">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+
+    <!-- Crear -->
+    <div class="form-panel active" id="panel-crear">
+      <div class="mb-field">
+        <label class="form-label" for="c-id">ID Compra</label>
+        <input class="form-control" type="number" id="c-id" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-cliente">ID Cliente</label>
+        <input class="form-control" type="number" id="c-cliente" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-pelicula">ID Película</label>
+        <input class="form-control" type="number" id="c-pelicula" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-metodo">ID Método de Pago</label>
+        <input class="form-control" type="number" id="c-metodo" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-fecha">Fecha</label>
+        <input class="form-control" type="date" id="c-fecha" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="c-estado">Estado de Pago</label>
+        <select class="form-control" id="c-estado">
+          <option value="">— Selecciona —</option>
+          <option value="Pagado">Pagado</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+      <button class="btn-action btn-green" id="btnCrear" onclick="crearCompra()">
+        <i class="bi bi-plus-lg"></i> Crear Compra
+      </button>
+    </div>
+
+    <!-- Actualizar -->
+    <div class="form-panel" id="panel-actualizar">
+      <div class="mb-field">
+        <label class="form-label" for="u-id">ID Compra a editar</label>
+        <input class="form-control" type="number" id="u-id" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-cliente">Nuevo ID Cliente</label>
+        <input class="form-control" type="number" id="u-cliente" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-pelicula">Nuevo ID Película</label>
+        <input class="form-control" type="number" id="u-pelicula" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-metodo">Nuevo ID Método de Pago</label>
+        <input class="form-control" type="number" id="u-metodo" placeholder="Ej: 1" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-fecha">Nueva Fecha</label>
+        <input class="form-control" type="date" id="u-fecha" />
+      </div>
+      <div class="mb-field">
+        <label class="form-label" for="u-estado">Nuevo Estado de Pago</label>
+        <select class="form-control" id="u-estado">
+          <option value="">— Selecciona —</option>
+          <option value="Pagado">Pagado</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+      <button class="btn-action btn-yellow" id="btnActualizar" onclick="actualizarCompra()">
+        <i class="bi bi-pencil-fill"></i> Guardar cambios
+      </button>
+    </div>
+
+    <!-- Eliminar -->
+    <div class="form-panel" id="panel-eliminar">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;">
+        Ingresa el ID de la Compra que deseas eliminar. Esta acción no se puede deshacer.
+      </p>
+      <div class="mb-field">
+        <label class="form-label" for="d-id">ID Compra a eliminar</label>
+        <input class="form-control" type="number" id="d-id" placeholder="Ej: 1" />
+      </div>
+      <button class="btn-action btn-red" id="btnEliminar" onclick="confirmarEliminar()">
+        <i class="bi bi-trash-fill"></i> Eliminar Compra
+      </button>
+    </div>
+
+    <!-- Buscar -->
+    <div class="form-panel" id="panel-buscar">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;">
+        Busca todas las compras de un cliente por su ID.
+      </p>
+      <div class="mb-field">
+        <label class="form-label" for="s-cliente">ID Cliente</label>
+        <input class="form-control" type="number" id="s-cliente" placeholder="Ej: 1"
+               onkeydown="if(event.key==='Enter') buscarPorCliente()" />
+      </div>
+      <button class="btn-action btn-green" id="btnBuscar" onclick="buscarPorCliente()">
+        <i class="bi bi-search"></i> Buscar
+      </button>
+    </div>
+
+    <!-- Resultado búsqueda -->
+    <div class="search-result" id="search-result">
+      <div class="search-result-header">
+        <i class="bi bi-check-circle-fill"></i>
+        Compras — Cliente ID <span id="search-cliente-id"></span>
+      </div>
+      <div class="search-result-body" id="search-result-body"></div>
+      <div class="search-actions">
+        <button class="btn-action btn-sm" style="background:var(--bg);border:1px solid var(--border)"
+                onclick="limpiarBusqueda()">
+          <i class="bi bi-x"></i> Limpiar
+        </button>
+      </div>
+    </div>
+
+    <div class="search-not-found" id="search-not-found">
+      <i class="bi bi-x-circle-fill"></i>
+      <span id="search-not-found-msg">No se encontraron compras para ese cliente.</span>
+    </div>
+
+  </div>
+
+  <!-- Tabla -->
+  <div class="card-custom">
+    <div class="table-toolbar">
+      <h2>
+        <i class="bi bi-table" style="color:var(--accent)"></i>
+        Compras registradas
+        <span class="badge-count" id="conteo">0</span>
+      </h2>
+      <button class="btn-refresh" onclick="cargarCompras()">
+        <i class="bi bi-arrow-clockwise"></i> Actualizar
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Película</th>
+            <th>Método Pago</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+          <tr class="state-row">
+            <td colspan="7"><span class="spinner"></span> Cargando datos...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modal-eliminar">
+  <div class="modal-box">
+    <h3><i class="bi bi-exclamation-triangle-fill" style="color:var(--danger)"></i> Confirmar eliminación</h3>
+    <p id="modal-msg">¿Estás seguro de que deseas eliminar esta Compra?</p>
+    <div class="modal-actions">
+      <button class="btn-action btn-red" onclick="ejecutarEliminar()">
+        <i class="bi bi-trash-fill"></i> Sí, eliminar
+      </button>
+      <button class="btn-action" style="background:var(--bg);border:1px solid var(--border)"
+              onclick="cerrarModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API_URL = "http://localhost:5000/compras";
+  let idPendienteEliminar = null;
+
+  function cambiarTab(nombre) {
+    document.querySelectorAll(".form-tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".form-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(`tab-${nombre}`).classList.add("active");
+    document.getElementById(`panel-${nombre}`).classList.add("active");
+  }
+
+  function badgeEstado(estado) {
+    const clase = estado === "Pagado"    ? "badge-pagado"
+                : estado === "Pendiente" ? "badge-pendiente"
+                : estado === "Cancelado" ? "badge-cancelado" : "";
+    return `<span class="badge-estado ${clase}">${estado ?? "—"}</span>`;
+  }
+
+  async function cargarCompras() {
+    const tbody = document.getElementById("tabla-body");
+    tbody.innerHTML = `<tr class="state-row"><td colspan="7"><span class="spinner"></span> Cargando...</td></tr>`;
+    try {
+      const resp = await fetch(API_URL);
+      if (!resp.ok) throw new Error(`Error del servidor: ${resp.status}`);
+      const compras = await resp.json();
+      document.getElementById("conteo").textContent = compras.length;
+      if (compras.length === 0) {
+        tbody.innerHTML = `<tr class="state-row"><td colspan="7"><i class="bi bi-inbox" style="font-size:1.2rem;display:block;margin-bottom:.4rem"></i>No hay Compras registradas aún</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = compras.map(c => `
+        <tr>
+          <td class="cell-id">${c.idCompra}</td>
+          <td>
+            <div style="font-weight:500">${c.nombreCliente ?? "—"} ${c.apellidoCliente ?? ""}</div>
+            <div style="font-size:.78rem;color:var(--muted);font-family:'DM Mono',monospace">ID: ${c.idCliente}</div>
+            <div style="font-size:.78rem;color:var(--muted)">${c.correoCliente ?? ""}</div>
+          </td>
+          <td>${c.tituloPelicula ?? "—"}</td>
+          <td>
+            <div>${c.redFinanciera ?? "—"}</div>
+            <div style="font-size:.78rem;color:var(--muted)">${c.banco ?? ""}</div>
+          </td>
+          <td class="cell-fecha">${c.fecha ?? "—"}</td>
+          <td>${badgeEstado(c.estadoPago)}</td>
+          <td style="display:flex; flex-direction:column; gap:6px; padding:.65rem 1rem;">
+            <button class="btn-tbl edit"
+              onclick="cargarEnEditar(${c.idCompra},${c.idCliente},${c.idPelicula},${c.idMetodoPago},'${esc(c.fecha)}','${esc(c.estadoPago)}')">
+              <i class="bi bi-pencil"></i> Editar
+            </button>
+            <button class="btn-tbl delete" onclick="cargarEnEliminar(${c.idCompra})">
+              <i class="bi bi-trash"></i> Eliminar
+            </button>
+          </td>
+        </tr>`).join("");
+    } catch (err) {
+      tbody.innerHTML = `<tr class="state-row"><td colspan="7" style="color:var(--danger)"><i class="bi bi-exclamation-circle"></i> ${err.message}. ¿Está Flask corriendo?</td></tr>`;
+      mostrarToast(err.message, "error");
+    }
+  }
+
+  async function crearCompra() {
+    const campos = {
+      idCompra:     Number(document.getElementById("c-id").value.trim()),
+      idCliente:    Number(document.getElementById("c-cliente").value.trim()),
+      idPelicula:   Number(document.getElementById("c-pelicula").value.trim()),
+      idMetodoPago: Number(document.getElementById("c-metodo").value.trim()),
+      fecha:        document.getElementById("c-fecha").value,
+      estadoPago:   document.getElementById("c-estado").value
+    };
+    for (const [k, v] of Object.entries(campos)) {
+      if (v === "" || v === 0 || Number.isNaN(v)) { mostrarToast(`El campo '${k}' es obligatorio`, "error"); return; }
+    }
+    const btn = document.getElementById("btnCrear");
+    setLoading(btn, true, "Guardando...");
+    try {
+      const resp = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(campos) });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+      mostrarToast(`Compra id=${data.idCompra} creada correctamente`, "ok");
+      limpiarCampos(["c-id","c-cliente","c-pelicula","c-metodo","c-fecha","c-estado"]);
+      await cargarCompras();
+    } catch (err) { mostrarToast(err.message, "error"); }
+    finally { setLoading(btn, false, `<i class="bi bi-plus-lg"></i> Crear Compra`); }
+  }
+
+  async function actualizarCompra() {
+    const id = document.getElementById("u-id").value.trim();
+    if (!id) { mostrarToast("Ingresa el ID de la Compra a editar", "error"); return; }
+    const campos = {
+      idCompra:     Number(id),
+      idCliente:    Number(document.getElementById("u-cliente").value.trim()),
+      idPelicula:   Number(document.getElementById("u-pelicula").value.trim()),
+      idMetodoPago: Number(document.getElementById("u-metodo").value.trim()),
+      fecha:        document.getElementById("u-fecha").value,
+      estadoPago:   document.getElementById("u-estado").value
+    };
+    for (const [k, v] of Object.entries(campos)) {
+      if (v === "" || v === 0 || Number.isNaN(v)) { mostrarToast(`El campo '${k}' es obligatorio`, "error"); return; }
+    }
+    const btn = document.getElementById("btnActualizar");
+    setLoading(btn, true, "Guardando...");
+    try {
+      const resp = await fetch(`${API_URL}/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(campos) });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+      mostrarToast(`Compra id=${id} actualizada correctamente`, "ok");
+      limpiarCampos(["u-id","u-cliente","u-pelicula","u-metodo","u-fecha","u-estado"]);
+      await cargarCompras();
+    } catch (err) { mostrarToast(err.message, "error"); }
+    finally { setLoading(btn, false, `<i class="bi bi-pencil-fill"></i> Guardar cambios`); }
+  }
+
+  function confirmarEliminar() {
+    const id = document.getElementById("d-id").value.trim();
+    if (!id) { mostrarToast("Ingresa el ID de la Compra a eliminar", "error"); return; }
+    idPendienteEliminar = id;
+    document.getElementById("modal-msg").textContent = `¿Estás seguro de que deseas eliminar la Compra con id=${id}? Esta acción no se puede deshacer.`;
+    document.getElementById("modal-eliminar").classList.add("active");
+  }
+
+  function cerrarModal() {
+    idPendienteEliminar = null;
+    document.getElementById("modal-eliminar").classList.remove("active");
+  }
+
+  async function ejecutarEliminar() {
+    const id = idPendienteEliminar;
+    cerrarModal();
+    const btn = document.getElementById("btnEliminar");
+    setLoading(btn, true, "Eliminando...");
+    try {
+      const resp = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+      mostrarToast(`Compra id=${id} eliminada correctamente`, "ok");
+      document.getElementById("d-id").value = "";
+      await cargarCompras();
+    } catch (err) { mostrarToast(err.message, "error"); }
+    finally { setLoading(btn, false, `<i class="bi bi-trash-fill"></i> Eliminar Compra`); }
+  }
+
+  async function buscarPorCliente() {
+    const idCliente = document.getElementById("s-cliente").value.trim();
+    if (!idCliente) { mostrarToast("Ingresa un ID de cliente", "error"); return; }
+    limpiarBusqueda();
+    const btn = document.getElementById("btnBuscar");
+    setLoading(btn, true, "Buscando...");
+    try {
+      const resp = await fetch(`${API_URL}/cliente/${idCliente}`);
+      const data = await resp.json();
+      if (resp.status === 404) {
+        document.getElementById("search-not-found-msg").textContent = `No se encontraron compras para el Cliente ID=${idCliente}.`;
+        document.getElementById("search-not-found").classList.add("visible");
+        return;
+      }
+      if (!resp.ok) throw new Error(data.error || `Error ${resp.status}`);
+      document.getElementById("search-cliente-id").textContent = idCliente;
+      const lista = Array.isArray(data) ? data : [data];
+      document.getElementById("search-result-body").innerHTML = lista.map(c => `
+        <div class="compra-card">
+          <div class="compra-card-header">
+            <span>Compra #${c.idCompra}</span>
+            ${badgeEstado(c.estadoPago)}
+          </div>
+          <div style="font-size:.82rem;color:var(--muted)">
+            <i class="bi bi-film"></i> ${c.tituloPelicula ?? "—"} &nbsp;·&nbsp;
+            <i class="bi bi-calendar3"></i> ${c.fecha ?? "—"}
+          </div>
+          <div style="font-size:.82rem;color:var(--muted)">
+            <i class="bi bi-credit-card"></i> ${c.redFinanciera ?? "—"} — ${c.banco ?? "—"}
+          </div>
+          <div style="display:flex;gap:.4rem;margin-top:.4rem">
+            <button class="btn-tbl edit" style="flex:1"
+              onclick="cargarEnEditar(${c.idCompra},${c.idCliente},${c.idPelicula},${c.idMetodoPago},'${esc(c.fecha)}','${esc(c.estadoPago)}')">
+              <i class="bi bi-pencil"></i> Editar
+            </button>
+            <button class="btn-tbl delete" style="flex:1" onclick="cargarEnEliminar(${c.idCompra})">
+              <i class="bi bi-trash"></i> Eliminar
+            </button>
+          </div>
+        </div>`).join("");
+      document.getElementById("search-result").classList.add("visible");
+    } catch (err) { mostrarToast(err.message, "error"); }
+    finally { setLoading(btn, false, `<i class="bi bi-search"></i> Buscar`); }
+  }
+
+  function limpiarBusqueda() {
+    document.getElementById("search-result").classList.remove("visible");
+    document.getElementById("search-not-found").classList.remove("visible");
+    document.getElementById("search-result-body").innerHTML = "";
+    document.getElementById("search-cliente-id").textContent = "";
+  }
+
+  function cargarEnEditar(id, idCliente, idPelicula, idMetodoPago, fecha, estadoPago) {
+    document.getElementById("u-id").value       = id;
+    document.getElementById("u-cliente").value  = idCliente;
+    document.getElementById("u-pelicula").value = idPelicula;
+    document.getElementById("u-metodo").value   = idMetodoPago;
+    document.getElementById("u-fecha").value    = fecha;
+    document.getElementById("u-estado").value   = estadoPago;
+    cambiarTab("actualizar");
+  }
+
+  function cargarEnEliminar(id) {
+    document.getElementById("d-id").value = id;
+    cambiarTab("eliminar");
+  }
+
+  function limpiarCampos(ids) {
+    ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  }
+
+  function setLoading(btn, loading, label) {
+    btn.disabled = loading;
+    btn.innerHTML = loading ? `<span class="spinner"></span> ${label}` : label;
+  }
+
+  function mostrarToast(mensaje, tipo) {
+    const toast = document.getElementById("toast");
+    const icono = tipo === "ok" ? `<i class="bi bi-check-circle-fill"></i>` : `<i class="bi bi-x-circle-fill"></i>`;
+    toast.className = tipo;
+    toast.innerHTML = `${icono} ${mensaje}`;
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.className = ""; }, 2800);
+  }
+
+  function esc(val) { return val ? String(val).replace(/'/g, "\\'") : ""; }
+
+  document.getElementById("modal-eliminar").addEventListener("click", function(e) {
+    if (e.target === this) cerrarModal();
+  });
+
+  cargarCompras();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
